@@ -47,9 +47,19 @@ const firebaseConfig={apiKey:'AIzaSyBykLio4hZKc2vtbEBH3tcN7Nf9L-sBDco',authDomai
 const hints=['Cheesy:चिज|Steamed:बाफ|Daily meal:दैनिक खाना|Yellow:पहेँलो|Summer:गर्मी|Ring shape:गोलो घेरा|Sweet:गुलियो|Long:लामो', 'Trunk:सुँड|Stripes:धर्का|Tail:पुच्छर|Jumps:उफ्रिने|Night:रात|Desert:मरुभूमि|Horn:खाग|Loyal:वफादार', 'Study:पढाइ|Patient:बिरामी|Flying:उडान|Prayer:पूजा|Shopping:किनमेल|Quiet:शान्त|Fields:खेतबारी|Screen:पर्दा', 'Rain:पानी|Face:अनुहार|Sleep:निद्रा|Pedal:पेडल|Time:समय|Flame:ज्वाला|Lock:ताला|Cleaning:सफाइ', 'Class:कक्षा|Medicine:औषधि|Crops:बाली|Road:सडक|Uniform:पोशाक|Needle:सियो|Kitchen:भान्सा|Sky:आकाश', 'Goal:गोल|Bat:ब्याट|Net:जाली|Water:पानी|Board:पाटी|Racket:र्याकेट|Speed:गति|Breath:सास', 'Tika:टीका|Lights:बत्ती|Colours:रङ|Fasting:व्रत|Sunset:सूर्यास्त|Midnight:मध्यरात', 'Flow:बहाव|Height:उचाइ|Trees:रूख|Clouds:बादल|Night sky:रातको आकाश|Boat:डुङ्गा|Smell:सुगन्ध|Cold:चिसो'];
 cats.forEach((c,k)=>hints[k].split('|').forEach((h,j)=>c.words[j].push(...h.split(':'))));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const more=['Dal bhat:दाल भात:Lentils:दाल,Samosa:समोसा:Triangle:त्रिकोण,Jalebi:जेरी:Spiral:घुमाउरो,Yogurt:दही:Sour:अमिलो,Pickle:अचार:Spicy:पिरो,Egg:अन्डा:Shell:बोक्रा,Apple:स्याउ:Doctor:डाक्टर,Milk:दूध:White:सेतो,Bread:पाउरोटी:Bakery:बेकरी,Honey:मह:Bees:माहुरी,Potato:आलु:Underground:जमिनमुनि,Ice cream:आइसक्रिम:Melts:पग्लिने,Gundruk:गुन्द्रुक:Fermented:किण्वित,Popcorn:मकैको फूल:Pops:पड्किने', 'Cow:गाई:Milk:दूध,Goat:बाख्रा:Beard:दाह्री,Lion:सिंह:Roar:गर्जन,Snake:सर्प:Slither:घस्रने,Horse:घोडा:Race:दौड,Rabbit:खरायो:Carrot:गाजर,Cat:बिरालो:Purr:घुरघुर,Peacock:मयूर:Feathers:प्वाँख,Fish:माछा:Water:पानी,Bear:भालु:Honey:मह,Parrot:सुगा:Copies:नक्कल,Fox:फ्याउरो:Clever:चलाख,Butterfly:पुतली:Colourful:रङ्गीन,Ant:कमिला:Line:लर्को', 'Bank:बैंक:Money:पैसा,Park:पार्क:Bench:बेन्च,Hotel:होटल:Room:कोठा,Bus park:बसपार्क:Tickets:टिकट,Museum:सङ्ग्रहालय:History:इतिहास,Stadium:रङ्गशाला:Crowd:भीड,Kitchen:भान्सा:Smoke:धुवाँ,Post office:हुलाक:Letter:चिठी,Farm:फार्म:Animals:पशु,Office:कार्यालय:Desk:टेबल,Bridge:पुल:Across:पारि,Police station:प्रहरी चौकी:Complaint:उजुरी,Tea shop:चिया पसल:Gossip:गफ,Jail:जेल:Bars:छड', 'Chair:कुर्सी:Sit:बस्नु,Table:टेबल:Legs:खुट्टा,Comb:काइँयो:Hair:कपाल,Soap:साबुन:Foam:फिँज,Spoon:चम्चा:Eating:खानु,Book:किताब:Pages:पाना,Shoes:जुत्ता:Pair:जोडी,Bag:झोला:Carry:बोक्नु,Television:टेलिभिजन:Remote:रिमोट,Fan:पंखा:Spins:घुम्ने,Needle:सियो:Thread:धागो,Knife:चक्कु:Sharp:धारिलो,Ladder:भर्\u200dयाङ:Climb:चढ्नु,Blanket:कम्बल:Warm:न्यानो', 'Nurse:नर्स:Injection:सुई,Carpenter:सिकर्मी:Wood:काठ,Mason:डकर्मी:Bricks:इँटा,Barber:हजाम:Scissors:कैँची,Soldier:सिपाही:Border:सीमा,Singer:गायक:Voice:स्वर,Painter:चित्रकार:Brush:ब्रस,Lawyer:वकिल:Court:अदालत,Engineer:इन्जिनियर:Design:नक्सा,Shopkeeper:पसले:Selling:बेच्नु,Porter:भरिया:Load:भारी,Actor:अभिनेता:Camera:क्यामेरा,Fisherman:माझी:Net:जाल,Postman:हुलाकी:Delivery:पुर्\u200dयाउनु', 'Basketball:बास्केटबल:Hoop:घेरा,Table tennis:टेबल टेनिस:Small ball:सानो बल,Boxing:बक्सिङ:Gloves:पन्जा,Wrestling:कुस्ती:Grip:पकड,Cycling:साइकलिङ:Pedal:पेडल,Archery:धनुर्विद्या:Arrow:तीर,High jump:हाई जम्प:Bar:डण्डा,Ludo:लुडो:Dice:पासा,Carrom:क्यारमबोर्ड:Striker:गोटी,Karate:कराते:Belt:पेटी,Hockey:हक्की:Stick:लट्ठी,Golf:गल्फ:Holes:प्वाल,Skiing:स्की:Snow:हिउँ,Tug of war:रस्सी तान:Rope:डोरी', 'Losar:ल्होसार:New Year:नयाँ वर्ष,Maghe Sankranti:माघे सङ्क्रान्ति:Sesame:तिल,Janai Purnima:जनै पूर्णिमा:Thread:धागो,Krishna Janmashtami:कृष्ण जन्माष्टमी:Flute:बाँसुरी,Shivaratri:शिवरात्रि:Bonfire:धुनी,Eid:इद:Moon:चन्द्रमा,Christmas:क्रिसमस:Tree:रूख,Buddha Jayanti:बुद्ध जयन्ती:Peace:शान्ति,Gai Jatra:गाईजात्रा:Comedy:हास्य,Indra Jatra:इन्द्रजात्रा:Chariot:रथ,Ghatasthapana:घटस्थापना:Barley:जौ,Saraswati Puja:सरस्वती पूजा:Knowledge:ज्ञान,Fagu:फागु:Water:पानी,Mothers Day:आमाको मुख हेर्ने दिन:Gift:उपहार', 'Sun:घाम:Heat:ताप,Star:तारा:Twinkle:चम्किने,Cloud:बादल:Floating:तैरिने,Rainbow:इन्द्रेणी:Seven:सात,Waterfall:झरना:Falling:खस्ने,Desert:मरुभूमि:Sand:बालुवा,Ocean:महासागर:Salt:नुन,Volcano:ज्वालामुखी:Lava:लाभा,Earthquake:भूकम्प:Shaking:हल्लिने,Thunder:चट्याङ:Loud:ठूलो आवाज,Cave:गुफा:Dark:अँध्यारो,Fire:आगो:Burns:पोल्ने,Stone:ढुङ्गा:Hard:कडा,Wind:हावा:Invisible:अदृश्य'];
+cats.forEach((c,k)=>more[k].split(',').forEach(w=>{const p=w.split(':');c.words.push([p[0],p[1],p[2],p[3]]);}));
+function fresh(k,len){
+  let used=[];try{used=JSON.parse(localStorage.getItem('used'+k))||[];}catch(e){}
+  let free=[...Array(len).keys()].filter(j=>!used.includes(j));
+  if(!free.length){const last=used[used.length-1];used=[];free=[...Array(len).keys()].filter(j=>j!==last);}
+  const w=free[Math.floor(Math.random()*free.length)];
+  try{localStorage.setItem('used'+k,JSON.stringify([...used,w]));}catch(e){}
+  return w;
+}
 const text={
-en:{turn:'’s turn',mine:'Your turn! Give a similar word',send:'Send',more:'Another clue round',done:'Everyone has given a clue.',skip:'Skip this player',noword:'Don’t type your actual word.',hint:'Hint',back:'⬅ New game',leave:'Leave room',off:'Play offline (one phone)',name:'Your name',create:'Create room',join:'Join room',code:'6-digit room code',room:'Room',wait:'Waiting for the host…',start:'Start game',need:'Need at least 3 players',mode:'Imposter gets',m1:'No word',m2:'A different word',cat:'Category',hold:'Press and hold to see your card',imp:'You are the imposter',secret:'Your secret word is',talk:'Say one clue word each.',vote:'Start voting',ask:'Who is the imposter?',voted:'Vote sent. Waiting for others…',count:'Count votes now',caught:'The imposter is caught!',escaped:'The imposter wins!',was:'The imposter was',guess:'Last chance: the imposter can guess the word.',show:'Show the word',word:'The word was',other:'The imposter’s word',again:'Play again',bad:'Room not found',late:'A round is running. You join the next one.',setup:'Add your Firebase config in index.html first.'},
-ne:{turn:' को पालो',mine:'तपाईंको पालो! मिल्दोजुल्दो शब्द लेख्नुहोस्',send:'पठाउनुहोस्',more:'अर्को सङ्केत राउन्ड',done:'सबैले सङ्केत दिइसके।',skip:'यो खेलाडी छोड्नुहोस्',noword:'आफ्नो शब्द नै नलेख्नुहोस्।',hint:'हिन्ट',back:'⬅ नयाँ गेम',leave:'रुम छोड्नुहोस्',off:'अफलाइन खेल्नुहोस् (एउटै फोन)',name:'तपाईंको नाम',create:'रुम बनाउनुहोस्',join:'रुममा जोडिनुहोस्',code:'६ अङ्कको रुम कोड',room:'रुम',wait:'होस्टलाई कुर्दै…',start:'खेल सुरु गर्नुहोस्',need:'कम्तीमा ३ खेलाडी चाहिन्छ',mode:'इम्पोस्टरले के पाउने',m1:'शब्द नपाउने',m2:'अर्को शब्द पाउने',cat:'विधा',hold:'कार्ड हेर्न थिचिराख्नुहोस्',imp:'तपाईं इम्पोस्टर हुनुहुन्छ',secret:'तपाईंको गोप्य शब्द हो',talk:'सबैले एउटा सङ्केत शब्द भन्नुहोस्।',vote:'भोटिङ सुरु गर्नुहोस्',ask:'इम्पोस्टर को हो?',voted:'भोट गयो। अरूलाई कुर्दै…',count:'अहिले भोट गन्नुहोस्',caught:'इम्पोस्टर पक्राउ पर्‍यो!',escaped:'इम्पोस्टरले जित्यो!',was:'इम्पोस्टर थियो',guess:'अन्तिम मौका: इम्पोस्टरले शब्द मिलाउन सक्छ।',show:'शब्द देखाउनुहोस्',word:'शब्द थियो',other:'इम्पोस्टरको शब्द',again:'फेरि खेल्नुहोस्',bad:'रुम भेटिएन',late:'खेल चलिरहेको छ। अर्को राउन्डमा सामेल हुनुहुनेछ।',setup:'पहिले index.html मा Firebase config राख्नुहोस्।'}};
+en:{kick:'Remove',kicked:'The host removed you from the room.',turn:'’s turn',mine:'Your turn! Give a similar word',send:'Send',more:'Another clue round',done:'Everyone has given a clue.',skip:'Skip this player',noword:'Don’t type your actual word.',hint:'Hint',back:'⬅ New game',leave:'Leave room',off:'Play offline (one phone)',name:'Your name',create:'Create room',join:'Join room',code:'6-digit room code',room:'Room',wait:'Waiting for the host…',start:'Start game',need:'Need at least 3 players',mode:'Imposter gets',m1:'No word',m2:'A different word',cat:'Category',hold:'Press and hold to see your card',imp:'You are the imposter',secret:'Your secret word is',talk:'Say one clue word each.',vote:'Start voting',ask:'Who is the imposter?',voted:'Vote sent. Waiting for others…',count:'Count votes now',caught:'The imposter is caught!',escaped:'The imposter wins!',was:'The imposter was',guess:'Last chance: the imposter can guess the word.',show:'Show the word',word:'The word was',other:'The imposter’s word',again:'Play again',bad:'Room not found',late:'A round is running. You join the next one.',setup:'Add your Firebase config in index.html first.'},
+ne:{kick:'हटाउनुहोस्',kicked:'होस्टले तपाईंलाई रुमबाट हटाउनुभयो।',turn:' को पालो',mine:'तपाईंको पालो! मिल्दोजुल्दो शब्द लेख्नुहोस्',send:'पठाउनुहोस्',more:'अर्को सङ्केत राउन्ड',done:'सबैले सङ्केत दिइसके।',skip:'यो खेलाडी छोड्नुहोस्',noword:'आफ्नो शब्द नै नलेख्नुहोस्।',hint:'हिन्ट',back:'⬅ नयाँ गेम',leave:'रुम छोड्नुहोस्',off:'अफलाइन खेल्नुहोस् (एउटै फोन)',name:'तपाईंको नाम',create:'रुम बनाउनुहोस्',join:'रुममा जोडिनुहोस्',code:'६ अङ्कको रुम कोड',room:'रुम',wait:'होस्टलाई कुर्दै…',start:'खेल सुरु गर्नुहोस्',need:'कम्तीमा ३ खेलाडी चाहिन्छ',mode:'इम्पोस्टरले के पाउने',m1:'शब्द नपाउने',m2:'अर्को शब्द पाउने',cat:'विधा',hold:'कार्ड हेर्न थिचिराख्नुहोस्',imp:'तपाईं इम्पोस्टर हुनुहुन्छ',secret:'तपाईंको गोप्य शब्द हो',talk:'सबैले एउटा सङ्केत शब्द भन्नुहोस्।',vote:'भोटिङ सुरु गर्नुहोस्',ask:'इम्पोस्टर को हो?',voted:'भोट गयो। अरूलाई कुर्दै…',count:'अहिले भोट गन्नुहोस्',caught:'इम्पोस्टर पक्राउ पर्‍यो!',escaped:'इम्पोस्टरले जित्यो!',was:'इम्पोस्टर थियो',guess:'अन्तिम मौका: इम्पोस्टरले शब्द मिलाउन सक्छ।',show:'शब्द देखाउनुहोस्',word:'शब्द थियो',other:'इम्पोस्टरको शब्द',again:'फेरि खेल्नुहोस्',bad:'रुम भेटिएन',late:'खेल चलिरहेको छ। अर्को राउन्डमा सामेल हुनुहुनेछ।',setup:'पहिले index.html मा Firebase config राख्नुहोस्।'}};
 const KEY=new URLSearchParams(location.search).get('p')||'';
 const app=document.getElementById('app'),$=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n);
 let lang=localStorage.getItem('lang')||'en',db,uid,code,room,secret,myVote,cat=0,mode='hint',offs=[];
@@ -88,12 +98,12 @@ async function enter(c,name){
   let watching=false;
   watch(`rooms/${c}/host`,h=>{
     if(h!==uid||watching)return;watching=true;
-    watch('votes/'+c,v=>{if(v&&room?.phase==='vote'&&Object.keys(room.in).every(p=>v[p]))count();});
+    watch('votes/'+c,v=>{if(v&&room?.phase==='vote'&&Object.keys(room.in).filter(p=>room.players[p]).every(p=>v[p]))count();});
   });
 }
 async function start(){
   const ids=Object.keys(room.players);if(ids.length<3)return;
-  const list=cats[cat].words,w=rand(list.length),word=list[w],decoy=list[(w+1+rand(list.length-1))%list.length],spy=ids[rand(ids.length)];
+  const list=cats[cat].words,w=fresh(cat,list.length),word=list[w],decoy=list[(w+1+rand(list.length-1))%list.length],spy=ids[rand(ids.length)];
   await db.ref('votes/'+code).remove();
   const secrets={},inRound={};
   ids.forEach(p=>{inRound[p]=true;secrets[p]=p===spy?(mode==='hint'?{imp:true,h:word.slice(2)}:{w:decoy}):{w:word};});
@@ -110,7 +120,8 @@ async function count(){
   const caught=n[a.spy]===top&&Object.values(n).filter(x=>x===top).length===1;
   await db.ref('rooms/'+code).update({phase:'result',result:{spy:a.spy,caught,n}});
 }
-const leave=async()=>{sessionStorage.removeItem('code'+KEY);await db.ref(`rooms/${code}/players/${uid}`).remove();location.reload();};
+let leaving=false;
+const leave=async()=>{leaving=true;sessionStorage.removeItem('code'+KEY);await db.ref(`rooms/${code}/players/${uid}`).remove();location.reload();};
 let turnId='',left=0,tick;
 const order=()=>(room.order||[]).filter(id=>room.players?.[id]);
 const current=()=>order().find(id=>!room.players[id].clue);
@@ -144,10 +155,15 @@ function turns(){
   },500);
 }
 function render(){
+  if(!room.players?.[uid]){
+    if(!leaving){sessionStorage.removeItem('code'+KEY);sessionStorage.setItem('kicked'+KEY,'1');location.reload();}
+    return;
+  }
   draw();
   $('nav')?.remove();
   const nav=document.createElement('div');nav.id='nav';app.after(nav);
   if(host()&&room.phase!=='lobby')button(t('back'),()=>db.ref(`rooms/${code}/phase`).set('lobby'),nav);
+  if(host())Object.keys(room.players).filter(id=>id!==uid).forEach(id=>button(`✕ ${t('kick')}: ${who(id)}`,()=>{if(confirm(`${t('kick')}: ${room.players[id]?.name}?`))db.ref(`rooms/${code}/players/${id}`).remove();},nav));
   button(t('leave'),leave,nav);
 }
 function draw(){
@@ -175,11 +191,11 @@ function draw(){
     turns();
   }else if(p==='vote'){
     clearInterval(tick);turnId='';card(`<p class="big">${t(myVote?'voted':'ask')}</p>${clueList()}`);
-    if(!myVote)Object.keys(room.in).filter(id=>id!==uid).forEach(id=>button(who(id),()=>db.ref(`votes/${code}/${uid}`).set(id)));
+    if(!myVote)Object.keys(room.in).filter(id=>id!==uid&&room.players[id]).forEach(id=>button(who(id),()=>db.ref(`votes/${code}/${uid}`).set(id)));
     if(host())button(t('count'),count);
   }else{
     const r=room.result,a=room.answer;
-    card(`<p class="big">${t(r.caught?'caught':'escaped')}</p><p>${t('was')}</p><p class="big">${who(r.spy)}</p>${Object.keys(room.in).map(id=>`<p>${who(id)}: ${r.n?.[id]||0}</p>`).join('')}${a?`<p>${t('word')}: <b>${a.word[L()]}</b></p>${a.decoy?`<p>${t('other')}: <b>${a.decoy[L()]}</b></p>`:''}`:r.caught?`<p>${t('guess')}</p>`:''}`);
+    card(`<p class="big">${t(r.caught?'caught':'escaped')}</p><p>${t('was')}</p><p class="big">${who(r.spy)}</p>${Object.keys(room.in).filter(id=>room.players[id]).map(id=>`<p>${who(id)}: ${r.n?.[id]||0}</p>`).join('')}${a?`<p>${t('word')}: <b>${a.word[L()]}</b></p>${a.decoy?`<p>${t('other')}: <b>${a.decoy[L()]}</b></p>`:''}`:r.caught?`<p>${t('guess')}</p>`:''}`);
     if(!host())return;
     if(!a)button(t('show'),async()=>{const x=(await db.ref('answers/'+code).get()).val();db.ref(`rooms/${code}/answer`).set({word:x.word,decoy:x.decoy||null});});
     else button(t('again'),()=>db.ref(`rooms/${code}/phase`).set('lobby'));
@@ -192,7 +208,8 @@ else{
   fb.auth().onAuthStateChanged(u=>{
     if(!u)return fb.auth().signInAnonymously().catch(e=>card(esc(e.message)));
     uid=u.uid;const c=sessionStorage.getItem('code'+KEY);
-    c?enter(c,localStorage.getItem('name'+KEY)):home();
+    const k=sessionStorage.getItem('kicked'+KEY);sessionStorage.removeItem('kicked'+KEY);
+    c?enter(c,localStorage.getItem('name'+KEY)):home(k?t('kicked'):'');
   });
 }
 </script>
