@@ -48,8 +48,8 @@ const hints=['Cheesy:चिज|Steamed:बाफ|Daily meal:दैनिक ख�
 cats.forEach((c,k)=>hints[k].split('|').forEach((h,j)=>c.words[j].push(...h.split(':'))));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const text={
-en:{hint:'Hint',back:'⬅ New game',leave:'Leave room',off:'Play offline (one phone)',name:'Your name',create:'Create room',join:'Join room',code:'6-digit room code',room:'Room',wait:'Waiting for the host…',start:'Start game',need:'Need at least 3 players',mode:'Imposter gets',m1:'No word',m2:'A different word',cat:'Category',hold:'Press and hold to see your card',imp:'You are the imposter',secret:'Your secret word is',talk:'Say one clue word each.',vote:'Start voting',ask:'Who is the imposter?',voted:'Vote sent. Waiting for others…',count:'Count votes now',caught:'The imposter is caught!',escaped:'The imposter wins!',was:'The imposter was',guess:'Last chance: the imposter can guess the word.',show:'Show the word',word:'The word was',other:'The imposter’s word',again:'Play again',bad:'Room not found',late:'A round is running. You join the next one.',setup:'Add your Firebase config in index.html first.'},
-ne:{hint:'हिन्ट',back:'⬅ नयाँ गेम',leave:'रुम छोड्नुहोस्',off:'अफलाइन खेल्नुहोस् (एउटै फोन)',name:'तपाईंको नाम',create:'रुम बनाउनुहोस्',join:'रुममा जोडिनुहोस्',code:'६ अङ्कको रुम कोड',room:'रुम',wait:'होस्टलाई कुर्दै…',start:'खेल सुरु गर्नुहोस्',need:'कम्तीमा ३ खेलाडी चाहिन्छ',mode:'इम्पोस्टरले के पाउने',m1:'शब्द नपाउने',m2:'अर्को शब्द पाउने',cat:'विधा',hold:'कार्ड हेर्न थिचिराख्नुहोस्',imp:'तपाईं इम्पोस्टर हुनुहुन्छ',secret:'तपाईंको गोप्य शब्द हो',talk:'सबैले एउटा सङ्केत शब्द भन्नुहोस्।',vote:'भोटिङ सुरु गर्नुहोस्',ask:'इम्पोस्टर को हो?',voted:'भोट गयो। अरूलाई कुर्दै…',count:'अहिले भोट गन्नुहोस्',caught:'इम्पोस्टर पक्राउ पर्‍यो!',escaped:'इम्पोस्टरले जित्यो!',was:'इम्पोस्टर थियो',guess:'अन्तिम मौका: इम्पोस्टरले शब्द मिलाउन सक्छ।',show:'शब्द देखाउनुहोस्',word:'शब्द थियो',other:'इम्पोस्टरको शब्द',again:'फेरि खेल्नुहोस्',bad:'रुम भेटिएन',late:'खेल चलिरहेको छ। अर्को राउन्डमा सामेल हुनुहुनेछ।',setup:'पहिले index.html मा Firebase config राख्नुहोस्।'}};
+en:{turn:'’s turn',mine:'Your turn! Give a similar word',send:'Send',more:'Another clue round',done:'Everyone has given a clue.',skip:'Skip this player',noword:'Don’t type your actual word.',hint:'Hint',back:'⬅ New game',leave:'Leave room',off:'Play offline (one phone)',name:'Your name',create:'Create room',join:'Join room',code:'6-digit room code',room:'Room',wait:'Waiting for the host…',start:'Start game',need:'Need at least 3 players',mode:'Imposter gets',m1:'No word',m2:'A different word',cat:'Category',hold:'Press and hold to see your card',imp:'You are the imposter',secret:'Your secret word is',talk:'Say one clue word each.',vote:'Start voting',ask:'Who is the imposter?',voted:'Vote sent. Waiting for others…',count:'Count votes now',caught:'The imposter is caught!',escaped:'The imposter wins!',was:'The imposter was',guess:'Last chance: the imposter can guess the word.',show:'Show the word',word:'The word was',other:'The imposter’s word',again:'Play again',bad:'Room not found',late:'A round is running. You join the next one.',setup:'Add your Firebase config in index.html first.'},
+ne:{turn:' को पालो',mine:'तपाईंको पालो! मिल्दोजुल्दो शब्द लेख्नुहोस्',send:'पठाउनुहोस्',more:'अर्को सङ्केत राउन्ड',done:'सबैले सङ्केत दिइसके।',skip:'यो खेलाडी छोड्नुहोस्',noword:'आफ्नो शब्द नै नलेख्नुहोस्।',hint:'हिन्ट',back:'⬅ नयाँ गेम',leave:'रुम छोड्नुहोस्',off:'अफलाइन खेल्नुहोस् (एउटै फोन)',name:'तपाईंको नाम',create:'रुम बनाउनुहोस्',join:'रुममा जोडिनुहोस्',code:'६ अङ्कको रुम कोड',room:'रुम',wait:'होस्टलाई कुर्दै…',start:'खेल सुरु गर्नुहोस्',need:'कम्तीमा ३ खेलाडी चाहिन्छ',mode:'इम्पोस्टरले के पाउने',m1:'शब्द नपाउने',m2:'अर्को शब्द पाउने',cat:'विधा',hold:'कार्ड हेर्न थिचिराख्नुहोस्',imp:'तपाईं इम्पोस्टर हुनुहुन्छ',secret:'तपाईंको गोप्य शब्द हो',talk:'सबैले एउटा सङ्केत शब्द भन्नुहोस्।',vote:'भोटिङ सुरु गर्नुहोस्',ask:'इम्पोस्टर को हो?',voted:'भोट गयो। अरूलाई कुर्दै…',count:'अहिले भोट गन्नुहोस्',caught:'इम्पोस्टर पक्राउ पर्‍यो!',escaped:'इम्पोस्टरले जित्यो!',was:'इम्पोस्टर थियो',guess:'अन्तिम मौका: इम्पोस्टरले शब्द मिलाउन सक्छ।',show:'शब्द देखाउनुहोस्',word:'शब्द थियो',other:'इम्पोस्टरको शब्द',again:'फेरि खेल्नुहोस्',bad:'रुम भेटिएन',late:'खेल चलिरहेको छ। अर्को राउन्डमा सामेल हुनुहुनेछ।',setup:'पहिले index.html मा Firebase config राख्नुहोस्।'}};
 const app=document.getElementById('app'),$=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n);
 let lang=localStorage.getItem('lang')||'en',db,uid,code,room,secret,myVote,cat=0,mode='hint',offs=[];
 const L=()=>lang==='ne'?1:0,t=k=>text[lang][k],host=()=>room.host===uid;
@@ -80,7 +80,7 @@ function home(msg=''){
 }
 async function enter(c,name){
   code=c;sessionStorage.setItem('code',c);
-  await db.ref(`rooms/${c}/players/${uid}`).set({name});
+  await db.ref(`rooms/${c}/players/${uid}`).update({name});
   watch('rooms/'+c,v=>{if(v){room=v;render();}});
   watch(`secrets/${c}/${uid}`,v=>{secret=v;if(room)render();});
   watch(`votes/${c}/${uid}`,v=>{myVote=v;if(room)render();});
@@ -98,7 +98,9 @@ async function start(){
   ids.forEach(p=>{inRound[p]=true;secrets[p]=p===spy?(mode==='hint'?{imp:true,h:word.slice(2)}:{w:decoy}):{w:word};});
   await db.ref('secrets/'+code).set(secrets);
   await db.ref('answers/'+code).set({spy,word,decoy:mode==='word'?decoy:null});
-  await db.ref('rooms/'+code).update({phase:'talk',in:inRound,result:null,answer:null});
+  const up={phase:'talk',in:inRound,result:null,answer:null,order:[...ids].sort(()=>Math.random()-.5)};
+  ids.forEach(p=>up[`players/${p}/clue`]=null);
+  await db.ref('rooms/'+code).update(up);
 }
 async function count(){
   const votes=(await db.ref('votes/'+code).get()).val()||{},a=(await db.ref('answers/'+code).get()).val();
@@ -108,6 +110,38 @@ async function count(){
   await db.ref('rooms/'+code).update({phase:'result',result:{spy:a.spy,caught,n}});
 }
 const leave=async()=>{sessionStorage.removeItem('code');await db.ref(`rooms/${code}/players/${uid}`).remove();location.reload();};
+let turnId='',left=0,tick;
+const order=()=>(room.order||[]).filter(id=>room.players?.[id]);
+const current=()=>order().find(id=>!room.players[id].clue);
+const clueList=()=>order().filter(id=>room.players[id].clue).map(id=>`<p>${who(id)}: <b>${esc(room.players[id].clue)}</b></p>`).join('');
+const sendClue=(id,v)=>db.ref(`rooms/${code}/players/${id}/clue`).set(v);
+function turns(){
+  const box=$('turns');if(!box)return;
+  if(!$('log'))box.innerHTML='<div id="now"></div><div id="log"></div>';
+  $('log').innerHTML=clueList();
+  const cur=current(),key=cur||'done';
+  if($('now').dataset.key===key)return;
+  $('now').dataset.key=key;clearInterval(tick);$('now').innerHTML='';
+  if(!cur){
+    $('now').innerHTML=`<p>${t('done')}</p>`;
+    if(host())button(t('more'),()=>{const up={};order().forEach(id=>up[`players/${id}/clue`]=null);db.ref('rooms/'+code).update(up);},$('now'));
+    return;
+  }
+  const mine=cur===uid;
+  if(turnId!==key){turnId=key;left=30;}
+  $('now').innerHTML=`<p class="big">${mine?t('mine'):who(cur)+t('turn')}</p><p class="big" id="sec">${left}</p>`;
+  if(mine){
+    $('now').insertAdjacentHTML('beforeend',`<input id="clue" maxlength="30"><p>${t('noword')}</p>`);
+    button(t('send'),()=>{const v=$('clue').value.trim();if(v)sendClue(uid,v);},$('now'));
+  }else if(host())button(t('skip'),()=>sendClue(cur,'—'),$('now'));
+  const end=Date.now()+left*1000;
+  tick=setInterval(()=>{
+    if(!$('sec')||room.phase!=='talk'){clearInterval(tick);turnId='';return;}
+    left=Math.ceil((end-Date.now())/1000);$('sec').textContent=Math.max(0,left);
+    if(mine&&left<=0){clearInterval(tick);sendClue(uid,$('clue').value.trim()||'—');}
+    else if(host()&&left<=-5){clearInterval(tick);sendClue(cur,'—');}
+  },500);
+}
 function render(){
   draw();
   $('nav')?.remove();
@@ -118,6 +152,7 @@ function render(){
 function draw(){
   const p=room.phase;
   if(p==='lobby'){
+    clearInterval(tick);turnId='';
     card(`<p>${t('room')}</p><p class="big">${code}</p>${Object.keys(room.players||{}).map(id=>`<p>${who(id)}</p>`).join('')}`);
     if(!host())return app.insertAdjacentHTML('beforeend',`<p>${t('wait')}</p>`);
     app.insertAdjacentHTML('beforeend',`<p>${t('cat')}</p><select id="c"></select><p>${t('mode')}</p><select id="m"><option value="hint">${t('m1')}</option><option value="word">${t('m2')}</option></select>`);
@@ -128,16 +163,17 @@ function draw(){
   }
   if(!room.in?.[uid])return card(`<p>${t('late')}</p>`);
   if(p==='talk'){
-    if($('flip'))return;
+    if($('flip'))return turns();
     if(!secret)return card(`<p>${t('wait')}</p>`);
     const s=secret.imp?`<p class="big">${t('imp')}</p><p>${t('hint')}: <b>${secret.h?.[L()]||''}</b></p>`:`<p>${t('secret')}</p><p class="big">${secret.w[L()]}</p>`;
-    app.innerHTML=`<div id="flip"><div class="under">${s}</div><div class="cover"><p class="big">${who(uid)}</p><p>${t('hold')}</p></div></div><p>${t('talk')}</p>`;
+    app.innerHTML=`<div id="flip"><div class="under">${s}</div><div class="cover"><p class="big">${who(uid)}</p><p>${t('hold')}</p></div></div><div id="turns"></div>`;
     const f=$('flip'),close=()=>f.classList.remove('open');
     f.onpointerdown=e=>{f.setPointerCapture(e.pointerId);f.classList.add('open');};
     f.onpointerup=f.onpointercancel=f.onlostpointercapture=close;f.oncontextmenu=e=>e.preventDefault();
     if(host())button(t('vote'),()=>db.ref(`rooms/${code}/phase`).set('vote'));
+    turns();
   }else if(p==='vote'){
-    card(`<p class="big">${t(myVote?'voted':'ask')}</p>`);
+    clearInterval(tick);turnId='';card(`<p class="big">${t(myVote?'voted':'ask')}</p>${clueList()}`);
     if(!myVote)Object.keys(room.in).filter(id=>id!==uid).forEach(id=>button(who(id),()=>db.ref(`votes/${code}/${uid}`).set(id)));
     if(host())button(t('count'),count);
   }else{
