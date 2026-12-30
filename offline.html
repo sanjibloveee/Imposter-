@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imposter</title>
+<meta name="claude:search" content="A pass-the-phone imposter party game for 3 to 12 players. Everyone sees a secret word except the imposter, players give clues, then vote and reveal. Also known as a secret word bluffing game.">
+<style>
+:root{--bg:#f3eefc;--ink:#24143f;--card:#fff;--accent:#6b2fd1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1030;--ink:#f1eaff;--card:#2b1c49;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1030;--ink:#f1eaff;--card:#2b1c49;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;text-align:center;padding:24px 16px}
+main{max-width:420px;margin:auto}
+h1{font-size:2.4rem;margin:0 0 16px}
+.card{background:var(--card);border-radius:20px;padding:36px 18px;margin:16px 0;min-height:200px;display:flex;flex-direction:column;justify-content:center}
+.big{font-size:2rem;font-weight:bold;margin:8px 0}
+button,select{font:inherit;font-size:1.1rem;border-radius:12px;padding:14px;width:100%;margin-top:10px}
+button{background:var(--accent);color:#fff;border:0}
+input,select{font:inherit;font-size:1.1rem;padding:12px;width:100%;margin-top:8px;border-radius:12px;color:var(--ink);background:var(--card);border:2px solid var(--accent)}
+select{background:var(--card);color:var(--ink);border:2px solid var(--accent)}
+#flip{position:relative;height:280px;margin:16px 0;border-radius:20px;overflow:hidden;background:var(--card);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.under,.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:18px}
+.cover{background:var(--accent);color:#fff;transition:transform .15s}
+#flip.open .cover{transform:translateY(-101%);transition-duration:.25s}
+</style>
+</head>
+<body>
+<main><h1>Imposter</h1><div id="app"></div></main>
+<script>
+const cats=[
+['Food','खाना','Pizza:पिज्जा,Momo:मम,Rice:भात,Banana:केरा,Mango:आँप,Sel roti:सेल रोटी,Chocolate:चकलेट,Noodles:चाउचाउ'],
+['Animals','जनावर','Elephant:हात्ती,Tiger:बाघ,Monkey:बाँदर,Frog:भ्यागुता,Owl:लाटोकोसेरो,Camel:ऊँट,Rhino:गैँडा,Dog:कुकुर'],
+['Places','ठाउँ','School:विद्यालय,Hospital:अस्पताल,Airport:विमानस्थल,Temple:मन्दिर,Market:बजार,Library:पुस्तकालय,Village:गाउँ,Cinema:सिनेमा हल'],
+['Things','सामान','Umbrella:छाता,Mirror:ऐना,Pillow:सिरानी,Bicycle:साइकल,Clock:घडी,Candle:मैनबत्ती,Key:साँचो,Broom:कुचो'],
+['Jobs','पेसा','Teacher:शिक्षक,Doctor:डाक्टर,Farmer:किसान,Driver:चालक,Police:प्रहरी,Tailor:दर्जी,Cook:भान्छे,Pilot:पाइलट'],
+['Sports','खेल','Football:फुटबल,Cricket:क्रिकेट,Volleyball:भलिबल,Swimming:पौडी,Chess:चेस,Badminton:ब्याडमिन्टन,Running:दौड,Kabaddi:कबड्डी'],
+['Festivals','चाडपर्व','Dashain:दशैँ,Tihar:तिहार,Holi:होली,Teej:तीज,Chhath:छठ,New Year:नयाँ वर्ष'],
+['Nature','प्रकृति','River:नदी,Mountain:हिमाल,Forest:जंगल,Rain:पानी पर्नु,Moon:चन्द्रमा,Lake:ताल,Flower:फूल,Snow:हिउँ']
+].map(c=>({name:[c[0],c[1]],words:c[2].split(',').map(w=>w.split(':'))}));
+const hints=['Cheesy:चिज|Steamed:बाफ|Daily meal:दैनिक खाना|Yellow:पहेँलो|Summer:गर्मी|Ring shape:गोलो घेरा|Sweet:गुलियो|Long:लामो', 'Trunk:सुँड|Stripes:धर्का|Tail:पुच्छर|Jumps:उफ्रिने|Night:रात|Desert:मरुभूमि|Horn:खाग|Loyal:वफादार', 'Study:पढाइ|Patient:बिरामी|Flying:उडान|Prayer:पूजा|Shopping:किनमेल|Quiet:शान्त|Fields:खेतबारी|Screen:पर्दा', 'Rain:पानी|Face:अनुहार|Sleep:निद्रा|Pedal:पेडल|Time:समय|Flame:ज्वाला|Lock:ताला|Cleaning:सफाइ', 'Class:कक्षा|Medicine:औषधि|Crops:बाली|Road:सडक|Uniform:पोशाक|Needle:सियो|Kitchen:भान्सा|Sky:आकाश', 'Goal:गोल|Bat:ब्याट|Net:जाली|Water:पानी|Board:पाटी|Racket:र्याकेट|Speed:गति|Breath:सास', 'Tika:टीका|Lights:बत्ती|Colours:रङ|Fasting:व्रत|Sunset:सूर्यास्त|Midnight:मध्यरात', 'Flow:बहाव|Height:उचाइ|Trees:रूख|Clouds:बादल|Night sky:रातको आकाश|Boat:डुङ्गा|Smell:सुगन्ध|Cold:चिसो'];
+cats.forEach((c,k)=>hints[k].split('|').forEach((h,j)=>c.words[j].push(...h.split(':'))));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const text={
+en:{hint:'Hint',back:'⬅ New game',vote:'Start voting',ask:'Who is the imposter? Vote secretly, then pass the phone on.',caught:'The imposter is caught!',escaped:'The imposter wins!',guess:'Last chance: guess the word now to win.',hold:'Press and hold to see your card',next:'Done, next player',mode:'Imposter gets',m1:'No word (knows they are the imposter)',m2:'A different word (does not know)',other:'The imposter’s word',players:'Players',name:'Player',cat:'Category',start:'Start game',give:'Give the phone to',peek:'No peeking, everyone else.',show:'Show my card',imp:'You are the imposter',blend:'Blend in!',secret:'The secret word is',hide:'Hide card',first:'starts',talk:'Take turns saying one clue word. Then vote for the imposter.',reveal:'Show the word',was:'The imposter was',word:'The word was',again:'Play again'},
+ne:{hint:'हिन्ट',back:'⬅ नयाँ गेम',vote:'भोटिङ सुरु गर्नुहोस्',ask:'इम्पोस्टर को हो? गोप्य रूपमा भोट हालेर फोन अर्कोलाई दिनुहोस्।',caught:'इम्पोस्टर पक्राउ पर्‍यो!',escaped:'इम्पोस्टरले जित्यो!',guess:'अन्तिम मौका: अहिले शब्द मिलाएमा जित्नुहुन्छ।',hold:'कार्ड हेर्न थिचिराख्नुहोस्',next:'हेरेँ, अर्को खेलाडी',mode:'इम्पोस्टरले के पाउने',m1:'शब्द नपाउने (आफू इम्पोस्टर हो भन्ने थाहा हुन्छ)',m2:'अर्को शब्द पाउने (थाहा हुँदैन)',other:'इम्पोस्टरको शब्द',players:'खेलाडी संख्या',name:'खेलाडी',cat:'विधा',start:'खेल सुरु गर्नुहोस्',give:'फोन यिनलाई दिनुहोस्',peek:'अरू कसैले नहेर्नुहोस्।',show:'मेरो कार्ड देखाउनुहोस्',imp:'तपाईं इम्पोस्टर हुनुहुन्छ',blend:'नचिनिने गरी मिल्नुहोस्!',secret:'गोप्य शब्द हो',hide:'कार्ड लुकाउनुहोस्',first:'बाट सुरु',talk:'पालैपालो एउटा सङ्केत शब्द भन्नुहोस्। त्यसपछि इम्पोस्टरलाई भोट दिनुहोस्।',reveal:'शब्द देखाउनुहोस्',was:'इम्पोस्टर थियो',word:'शब्द थियो',again:'फेरि खेल्नुहोस्'}};
+const app=document.getElementById('app'),rand=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
+let lang='en',n=4,cat=0,names=[],word,spy,i,decoy,mode='hint';
+try{const s=JSON.parse(localStorage.getItem('imp'));if(s){lang=s.lang;n=s.n;cat=s.cat;names=s.names;mode=s.mode||'hint';}}catch(e){}
+const L=()=>lang==='ne'?1:0,t=k=>text[lang][k];
+const who=k=>(names[k]||'').trim().replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')||`${t('name')} ${k+1}`;
+const save=()=>{try{localStorage.setItem('imp',JSON.stringify({lang,n,cat,names,mode}))}catch(e){}};
+function show(html,label,next){
+  app.innerHTML=`<div class="card">${html}</div><button>${label}</button>`;
+  app.querySelector('button').onclick=next;
+}
+const back=document.createElement('button');document.querySelector('main').appendChild(back);
+back.onclick=()=>setup();
+function setup(){
+  back.style.display='none';
+  document.documentElement.lang=lang;
+  show(`<select id="l" aria-label="Language / भाषा"><option value="en">English</option><option value="ne">नेपाली</option></select><p>${t('players')}</p><select id="n" aria-label="${t('players')}"></select><div id="names"></div><p>${t('mode')}</p><select id="m" aria-label="${t('mode')}"><option value="hint">${t('m1')}</option><option value="word">${t('m2')}</option></select><p>${t('cat')}</p><select id="c" aria-label="${t('cat')}"></select>`,t('start'),()=>{
+    save();const list=cats[cat].words;const w=rand(list.length);word=list[w];decoy=list[(w+1+rand(list.length-1))%list.length];spy=rand(n);i=0;pass();
+  });
+  $('m').value=mode;$('m').onchange=e=>{mode=e.target.value;save();};
+  $('l').value=lang;$('l').onchange=e=>{lang=e.target.value;save();setup();};
+  for(let k=3;k<=12;k++)$('n').add(new Option(k,k,false,k===n));
+  cats.forEach((c,k)=>$('c').add(new Option(c.name[L()],k,false,k===cat)));
+  $('c').onchange=e=>{cat=+e.target.value;save();};
+  const fields=()=>{
+    $('names').innerHTML='';
+    for(let k=0;k<n;k++){
+      const x=document.createElement('input');x.value=names[k]||'';x.maxLength=20;
+      x.placeholder=`${t('name')} ${k+1}`;x.setAttribute('aria-label',x.placeholder);
+      x.oninput=()=>{names[k]=x.value;save();};$('names').appendChild(x);
+    }
+  };
+  $('n').onchange=e=>{n=+e.target.value;save();fields();};fields();
+}
+function pass(){
+  back.style.display='';back.textContent=t('back');
+  const secret=i===spy&&mode==='hint'?`<p class="big">${t('imp')}</p><p>${cats[cat].name[L()]}. ${t('blend')}</p><p>${t('hint')}: <b>${word[2+L()]}</b></p>`:`<p>${t('secret')}</p><p class="big">${(i===spy?decoy:word)[L()]}</p>`;
+  app.innerHTML=`<div id="flip" tabindex="0" role="button"><div class="under">${secret}</div><div class="cover"><p>${t('give')}</p><p class="big">${who(i)}</p><p>${t('hold')}</p></div></div><button id="next" style="visibility:hidden">${t('next')}</button>`;
+  const c=$('flip'),open=()=>{c.classList.add('open');},close=()=>{if(c.classList.contains('open')){c.classList.remove('open');$('next').style.visibility='visible';}};
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);open();};
+  c.onpointerup=c.onpointercancel=c.onlostpointercapture=c.onblur=close;
+  c.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();open();}};
+  c.onkeyup=close;
+  c.oncontextmenu=e=>e.preventDefault();
+  $('next').onclick=()=>{++i<n?pass():talk();};
+}
+function talk(){
+  show(`<p class="big">${who(rand(n))} ${t('first')}</p><p>${t('talk')}</p>`,t('vote'),()=>vote(0,Array(n).fill(0)));
+}
+function vote(v,count){
+  app.innerHTML=`<div class="card"><p class="big">${who(v)}</p><p>${t('ask')}</p></div>`;
+  for(let k=0;k<n;k++){
+    if(k===v)continue;
+    const x=document.createElement('button');x.innerHTML=who(k);
+    x.onclick=()=>{count[k]++;v+1<n?vote(v+1,count):result(count);};
+    app.appendChild(x);
+  }
+}
+function result(count){
+  const top=Math.max(...count),caught=count[spy]===top&&count.filter(c=>c===top).length===1;
+  const rows=count.map((c,k)=>`<p>${who(k)}: <b>${c}</b></p>`).join('');
+  show(`<p class="big">${t(caught?'caught':'escaped')}</p><p>${t('was')}</p><p class="big">${who(spy)}</p>${caught?`<p>${t('guess')}</p>`:''}${rows}`,t('reveal'),()=>{
+    show(`<p>${t('word')}: <b>${word[L()]}</b></p>${mode==='word'?`<p>${t('other')}: <b>${decoy[L()]}</b></p>`:''}`,t('again'),setup);
+  });
+}
+setup();
+</script>
+</body>
+</html>

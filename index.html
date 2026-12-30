@@ -44,9 +44,12 @@ const cats=[
 
 // 1) Paste your Firebase web config here (it must include databaseURL)
 const firebaseConfig={apiKey:'AIzaSyBykLio4hZKc2vtbEBH3tcN7Nf9L-sBDco',authDomain:'imposter-game-fd871.firebaseapp.com',databaseURL:'https://imposter-game-fd871-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'imposter-game-fd871',appId:'1:292451286394:web:5b57d59740271e5e9f2ac3'};
+const hints=['Cheesy:चिज|Steamed:बाफ|Daily meal:दैनिक खाना|Yellow:पहेँलो|Summer:गर्मी|Ring shape:गोलो घेरा|Sweet:गुलियो|Long:लामो', 'Trunk:सुँड|Stripes:धर्का|Tail:पुच्छर|Jumps:उफ्रिने|Night:रात|Desert:मरुभूमि|Horn:खाग|Loyal:वफादार', 'Study:पढाइ|Patient:बिरामी|Flying:उडान|Prayer:पूजा|Shopping:किनमेल|Quiet:शान्त|Fields:खेतबारी|Screen:पर्दा', 'Rain:पानी|Face:अनुहार|Sleep:निद्रा|Pedal:पेडल|Time:समय|Flame:ज्वाला|Lock:ताला|Cleaning:सफाइ', 'Class:कक्षा|Medicine:औषधि|Crops:बाली|Road:सडक|Uniform:पोशाक|Needle:सियो|Kitchen:भान्सा|Sky:आकाश', 'Goal:गोल|Bat:ब्याट|Net:जाली|Water:पानी|Board:पाटी|Racket:र्याकेट|Speed:गति|Breath:सास', 'Tika:टीका|Lights:बत्ती|Colours:रङ|Fasting:व्रत|Sunset:सूर्यास्त|Midnight:मध्यरात', 'Flow:बहाव|Height:उचाइ|Trees:रूख|Clouds:बादल|Night sky:रातको आकाश|Boat:डुङ्गा|Smell:सुगन्ध|Cold:चिसो'];
+cats.forEach((c,k)=>hints[k].split('|').forEach((h,j)=>c.words[j].push(...h.split(':'))));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const text={
-en:{name:'Your name',create:'Create room',join:'Join room',code:'6-digit room code',room:'Room',wait:'Waiting for the host…',start:'Start game',need:'Need at least 3 players',mode:'Imposter gets',m1:'No word',m2:'A different word',cat:'Category',hold:'Press and hold to see your card',imp:'You are the imposter',secret:'Your secret word is',talk:'Say one clue word each.',vote:'Start voting',ask:'Who is the imposter?',voted:'Vote sent. Waiting for others…',count:'Count votes now',caught:'The imposter is caught!',escaped:'The imposter wins!',was:'The imposter was',guess:'Last chance: the imposter can guess the word.',show:'Show the word',word:'The word was',other:'The imposter’s word',again:'Play again',bad:'Room not found',late:'A round is running. You join the next one.',setup:'Add your Firebase config in index.html first.'},
-ne:{name:'तपाईंको नाम',create:'रुम बनाउनुहोस्',join:'रुममा जोडिनुहोस्',code:'६ अङ्कको रुम कोड',room:'रुम',wait:'होस्टलाई कुर्दै…',start:'खेल सुरु गर्नुहोस्',need:'कम्तीमा ३ खेलाडी चाहिन्छ',mode:'इम्पोस्टरले के पाउने',m1:'शब्द नपाउने',m2:'अर्को शब्द पाउने',cat:'विधा',hold:'कार्ड हेर्न थिचिराख्नुहोस्',imp:'तपाईं इम्पोस्टर हुनुहुन्छ',secret:'तपाईंको गोप्य शब्द हो',talk:'सबैले एउटा सङ्केत शब्द भन्नुहोस्।',vote:'भोटिङ सुरु गर्नुहोस्',ask:'इम्पोस्टर को हो?',voted:'भोट गयो। अरूलाई कुर्दै…',count:'अहिले भोट गन्नुहोस्',caught:'इम्पोस्टर पक्राउ पर्‍यो!',escaped:'इम्पोस्टरले जित्यो!',was:'इम्पोस्टर थियो',guess:'अन्तिम मौका: इम्पोस्टरले शब्द मिलाउन सक्छ।',show:'शब्द देखाउनुहोस्',word:'शब्द थियो',other:'इम्पोस्टरको शब्द',again:'फेरि खेल्नुहोस्',bad:'रुम भेटिएन',late:'खेल चलिरहेको छ। अर्को राउन्डमा सामेल हुनुहुनेछ।',setup:'पहिले index.html मा Firebase config राख्नुहोस्।'}};
+en:{hint:'Hint',back:'⬅ New game',leave:'Leave room',off:'Play offline (one phone)',name:'Your name',create:'Create room',join:'Join room',code:'6-digit room code',room:'Room',wait:'Waiting for the host…',start:'Start game',need:'Need at least 3 players',mode:'Imposter gets',m1:'No word',m2:'A different word',cat:'Category',hold:'Press and hold to see your card',imp:'You are the imposter',secret:'Your secret word is',talk:'Say one clue word each.',vote:'Start voting',ask:'Who is the imposter?',voted:'Vote sent. Waiting for others…',count:'Count votes now',caught:'The imposter is caught!',escaped:'The imposter wins!',was:'The imposter was',guess:'Last chance: the imposter can guess the word.',show:'Show the word',word:'The word was',other:'The imposter’s word',again:'Play again',bad:'Room not found',late:'A round is running. You join the next one.',setup:'Add your Firebase config in index.html first.'},
+ne:{hint:'हिन्ट',back:'⬅ नयाँ गेम',leave:'रुम छोड्नुहोस्',off:'अफलाइन खेल्नुहोस् (एउटै फोन)',name:'तपाईंको नाम',create:'रुम बनाउनुहोस्',join:'रुममा जोडिनुहोस्',code:'६ अङ्कको रुम कोड',room:'रुम',wait:'होस्टलाई कुर्दै…',start:'खेल सुरु गर्नुहोस्',need:'कम्तीमा ३ खेलाडी चाहिन्छ',mode:'इम्पोस्टरले के पाउने',m1:'शब्द नपाउने',m2:'अर्को शब्द पाउने',cat:'विधा',hold:'कार्ड हेर्न थिचिराख्नुहोस्',imp:'तपाईं इम्पोस्टर हुनुहुन्छ',secret:'तपाईंको गोप्य शब्द हो',talk:'सबैले एउटा सङ्केत शब्द भन्नुहोस्।',vote:'भोटिङ सुरु गर्नुहोस्',ask:'इम्पोस्टर को हो?',voted:'भोट गयो। अरूलाई कुर्दै…',count:'अहिले भोट गन्नुहोस्',caught:'इम्पोस्टर पक्राउ पर्‍यो!',escaped:'इम्पोस्टरले जित्यो!',was:'इम्पोस्टर थियो',guess:'अन्तिम मौका: इम्पोस्टरले शब्द मिलाउन सक्छ।',show:'शब्द देखाउनुहोस्',word:'शब्द थियो',other:'इम्पोस्टरको शब्द',again:'फेरि खेल्नुहोस्',bad:'रुम भेटिएन',late:'खेल चलिरहेको छ। अर्को राउन्डमा सामेल हुनुहुनेछ।',setup:'पहिले index.html मा Firebase config राख्नुहोस्।'}};
 const app=document.getElementById('app'),$=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n);
 let lang=localStorage.getItem('lang')||'en',db,uid,code,room,secret,myVote,cat=0,mode='hint',offs=[];
 const L=()=>lang==='ne'?1:0,t=k=>text[lang][k],host=()=>room.host===uid;
@@ -67,6 +70,7 @@ function home(msg=''){
       try{await db.ref('rooms/'+c).transaction(x=>x?undefined:{host:uid,phase:'lobby'}).then(r=>{if(!r.committed)throw 0;});await enter(c,name());return;}catch(e){}
     }
   });
+  button(t('off'),()=>location.href='offline.html');
   button(t('join'),async()=>{
     const c=$('cd').value.trim();
     if(!name())return $('nm').focus();
@@ -91,7 +95,7 @@ async function start(){
   const list=cats[cat].words,w=rand(list.length),word=list[w],decoy=list[(w+1+rand(list.length-1))%list.length],spy=ids[rand(ids.length)];
   await db.ref('votes/'+code).remove();
   const secrets={},inRound={};
-  ids.forEach(p=>{inRound[p]=true;secrets[p]=p===spy?(mode==='hint'?{imp:true}:{w:decoy}):{w:word};});
+  ids.forEach(p=>{inRound[p]=true;secrets[p]=p===spy?(mode==='hint'?{imp:true,h:word.slice(2)}:{w:decoy}):{w:word};});
   await db.ref('secrets/'+code).set(secrets);
   await db.ref('answers/'+code).set({spy,word,decoy:mode==='word'?decoy:null});
   await db.ref('rooms/'+code).update({phase:'talk',in:inRound,result:null,answer:null});
@@ -103,7 +107,15 @@ async function count(){
   const caught=n[a.spy]===top&&Object.values(n).filter(x=>x===top).length===1;
   await db.ref('rooms/'+code).update({phase:'result',result:{spy:a.spy,caught,n}});
 }
+const leave=async()=>{sessionStorage.removeItem('code');await db.ref(`rooms/${code}/players/${uid}`).remove();location.reload();};
 function render(){
+  draw();
+  $('nav')?.remove();
+  const nav=document.createElement('div');nav.id='nav';app.after(nav);
+  if(host()&&room.phase!=='lobby')button(t('back'),()=>db.ref(`rooms/${code}/phase`).set('lobby'),nav);
+  button(t('leave'),leave,nav);
+}
+function draw(){
   const p=room.phase;
   if(p==='lobby'){
     card(`<p>${t('room')}</p><p class="big">${code}</p>${Object.keys(room.players||{}).map(id=>`<p>${who(id)}</p>`).join('')}`);
@@ -118,7 +130,7 @@ function render(){
   if(p==='talk'){
     if($('flip'))return;
     if(!secret)return card(`<p>${t('wait')}</p>`);
-    const s=secret.imp?`<p class="big">${t('imp')}</p>`:`<p>${t('secret')}</p><p class="big">${secret.w[L()]}</p>`;
+    const s=secret.imp?`<p class="big">${t('imp')}</p><p>${t('hint')}: <b>${secret.h?.[L()]||''}</b></p>`:`<p>${t('secret')}</p><p class="big">${secret.w[L()]}</p>`;
     app.innerHTML=`<div id="flip"><div class="under">${s}</div><div class="cover"><p class="big">${who(uid)}</p><p>${t('hold')}</p></div></div><p>${t('talk')}</p>`;
     const f=$('flip'),close=()=>f.classList.remove('open');
     f.onpointerdown=e=>{f.setPointerCapture(e.pointerId);f.classList.add('open');};
