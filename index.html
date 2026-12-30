@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imposter</title>
+<meta name="claude:search" content="A online imposter party game with room codes for 3 to 12 players. Everyone sees a secret word except the imposter, players give clues, then vote and reveal. Also known as a secret word bluffing game.">
+<style>
+:root{--bg:#f3eefc;--ink:#24143f;--card:#fff;--accent:#6b2fd1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1030;--ink:#f1eaff;--card:#2b1c49;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1030;--ink:#f1eaff;--card:#2b1c49;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;text-align:center;padding:24px 16px}
+main{max-width:420px;margin:auto}
+h1{font-size:2.4rem;margin:0 0 16px}
+.card{background:var(--card);border-radius:20px;padding:36px 18px;margin:16px 0;min-height:200px;display:flex;flex-direction:column;justify-content:center}
+.big{font-size:2rem;font-weight:bold;margin:8px 0}
+button,select{font:inherit;font-size:1.1rem;border-radius:12px;padding:14px;width:100%;margin-top:10px}
+button{background:var(--accent);color:#fff;border:0}
+input,select{font:inherit;font-size:1.1rem;padding:12px;width:100%;margin-top:8px;border-radius:12px;color:var(--ink);background:var(--card);border:2px solid var(--accent)}
+select{background:var(--card);color:var(--ink);border:2px solid var(--accent)}
+#flip{position:relative;height:280px;margin:16px 0;border-radius:20px;overflow:hidden;background:var(--card);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.under,.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:18px}
+.cover{background:var(--accent);color:#fff;transition:transform .15s}
+#flip.open .cover{transform:translateY(-101%);transition-duration:.25s}
+</style>
+</head>
+<body>
+<main><h1>Imposter</h1><div id="app"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const cats=[
+['Food','खाना','Pizza:पिज्जा,Momo:मम,Rice:भात,Banana:केरा,Mango:आँप,Sel roti:सेल रोटी,Chocolate:चकलेट,Noodles:चाउचाउ'],
+['Animals','जनावर','Elephant:हात्ती,Tiger:बाघ,Monkey:बाँदर,Frog:भ्यागुता,Owl:लाटोकोसेरो,Camel:ऊँट,Rhino:गैँडा,Dog:कुकुर'],
+['Places','ठाउँ','School:विद्यालय,Hospital:अस्पताल,Airport:विमानस्थल,Temple:मन्दिर,Market:बजार,Library:पुस्तकालय,Village:गाउँ,Cinema:सिनेमा हल'],
+['Things','सामान','Umbrella:छाता,Mirror:ऐना,Pillow:सिरानी,Bicycle:साइकल,Clock:घडी,Candle:मैनबत्ती,Key:साँचो,Broom:कुचो'],
+['Jobs','पेसा','Teacher:शिक्षक,Doctor:डाक्टर,Farmer:किसान,Driver:चालक,Police:प्रहरी,Tailor:दर्जी,Cook:भान्छे,Pilot:पाइलट'],
+['Sports','खेल','Football:फुटबल,Cricket:क्रिकेट,Volleyball:भलिबल,Swimming:पौडी,Chess:चेस,Badminton:ब्याडमिन्टन,Running:दौड,Kabaddi:कबड्डी'],
+['Festivals','चाडपर्व','Dashain:दशैँ,Tihar:तिहार,Holi:होली,Teej:तीज,Chhath:छठ,New Year:नयाँ वर्ष'],
+['Nature','प्रकृति','River:नदी,Mountain:हिमाल,Forest:जंगल,Rain:पानी पर्नु,Moon:चन्द्रमा,Lake:ताल,Flower:फूल,Snow:हिउँ']
+].map(c=>({name:[c[0],c[1]],words:c[2].split(',').map(w=>w.split(':'))}));
+
+// 1) Paste your Firebase web config here (it must include databaseURL)
+const firebaseConfig={apiKey:'AIzaSyBykLio4hZKc2vtbEBH3tcN7Nf9L-sBDco',authDomain:'imposter-game-fd871.firebaseapp.com',databaseURL:'https://imposter-game-fd871-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'imposter-game-fd871',appId:'1:292451286394:web:5b57d59740271e5e9f2ac3'};
+const text={
+en:{name:'Your name',create:'Create room',join:'Join room',code:'6-digit room code',room:'Room',wait:'Waiting for the host…',start:'Start game',need:'Need at least 3 players',mode:'Imposter gets',m1:'No word',m2:'A different word',cat:'Category',hold:'Press and hold to see your card',imp:'You are the imposter',secret:'Your secret word is',talk:'Say one clue word each.',vote:'Start voting',ask:'Who is the imposter?',voted:'Vote sent. Waiting for others…',count:'Count votes now',caught:'The imposter is caught!',escaped:'The imposter wins!',was:'The imposter was',guess:'Last chance: the imposter can guess the word.',show:'Show the word',word:'The word was',other:'The imposter’s word',again:'Play again',bad:'Room not found',late:'A round is running. You join the next one.',setup:'Add your Firebase config in index.html first.'},
+ne:{name:'तपाईंको नाम',create:'रुम बनाउनुहोस्',join:'रुममा जोडिनुहोस्',code:'६ अङ्कको रुम कोड',room:'रुम',wait:'होस्टलाई कुर्दै…',start:'खेल सुरु गर्नुहोस्',need:'कम्तीमा ३ खेलाडी चाहिन्छ',mode:'इम्पोस्टरले के पाउने',m1:'शब्द नपाउने',m2:'अर्को शब्द पाउने',cat:'विधा',hold:'कार्ड हेर्न थिचिराख्नुहोस्',imp:'तपाईं इम्पोस्टर हुनुहुन्छ',secret:'तपाईंको गोप्य शब्द हो',talk:'सबैले एउटा सङ्केत शब्द भन्नुहोस्।',vote:'भोटिङ सुरु गर्नुहोस्',ask:'इम्पोस्टर को हो?',voted:'भोट गयो। अरूलाई कुर्दै…',count:'अहिले भोट गन्नुहोस्',caught:'इम्पोस्टर पक्राउ पर्‍यो!',escaped:'इम्पोस्टरले जित्यो!',was:'इम्पोस्टर थियो',guess:'अन्तिम मौका: इम्पोस्टरले शब्द मिलाउन सक्छ।',show:'शब्द देखाउनुहोस्',word:'शब्द थियो',other:'इम्पोस्टरको शब्द',again:'फेरि खेल्नुहोस्',bad:'रुम भेटिएन',late:'खेल चलिरहेको छ। अर्को राउन्डमा सामेल हुनुहुनेछ।',setup:'पहिले index.html मा Firebase config राख्नुहोस्।'}};
+const app=document.getElementById('app'),$=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n);
+let lang=localStorage.getItem('lang')||'en',db,uid,code,room,secret,myVote,cat=0,mode='hint',offs=[];
+const L=()=>lang==='ne'?1:0,t=k=>text[lang][k],host=()=>room.host===uid;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const who=id=>esc(room.players?.[id]?.name||'?');
+const card=h=>app.innerHTML=`<div class="card">${h}</div>`;
+function button(label,fn,parent=app){const b=document.createElement('button');b.innerHTML=label;b.onclick=fn;parent.appendChild(b);return b;}
+function watch(path,fn){const r=db.ref(path);r.on('value',s=>fn(s.val()));offs.push(()=>r.off());}
+function home(msg=''){
+  card(`<select id="l"><option value="en">English</option><option value="ne">नेपाली</option></select><input id="nm" maxlength="20" placeholder="${t('name')}"><input id="cd" inputmode="numeric" maxlength="6" placeholder="${t('code')}"><p>${msg}</p>`);
+  $('l').value=lang;$('l').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);home();};
+  $('nm').value=localStorage.getItem('name')||'';
+  const name=()=>{const v=$('nm').value.trim();if(v)localStorage.setItem('name',v);return v;};
+  button(t('create'),async()=>{
+    if(!name())return $('nm').focus();
+    for(let k=0;k<5;k++){
+      const c=String(100000+rand(900000));
+      try{await db.ref('rooms/'+c).transaction(x=>x?undefined:{host:uid,phase:'lobby'}).then(r=>{if(!r.committed)throw 0;});await enter(c,name());return;}catch(e){}
+    }
+  });
+  button(t('join'),async()=>{
+    const c=$('cd').value.trim();
+    if(!name())return $('nm').focus();
+    if(!/^\d{6}$/.test(c)||!(await db.ref(`rooms/${c}/host`).get()).exists())return home(t('bad'));
+    enter(c,name());
+  });
+}
+async function enter(c,name){
+  code=c;sessionStorage.setItem('code',c);
+  await db.ref(`rooms/${c}/players/${uid}`).set({name});
+  watch('rooms/'+c,v=>{if(v){room=v;render();}});
+  watch(`secrets/${c}/${uid}`,v=>{secret=v;if(room)render();});
+  watch(`votes/${c}/${uid}`,v=>{myVote=v;if(room)render();});
+  let watching=false;
+  watch(`rooms/${c}/host`,h=>{
+    if(h!==uid||watching)return;watching=true;
+    watch('votes/'+c,v=>{if(v&&room?.phase==='vote'&&Object.keys(room.in).every(p=>v[p]))count();});
+  });
+}
+async function start(){
+  const ids=Object.keys(room.players);if(ids.length<3)return;
+  const list=cats[cat].words,w=rand(list.length),word=list[w],decoy=list[(w+1+rand(list.length-1))%list.length],spy=ids[rand(ids.length)];
+  await db.ref('votes/'+code).remove();
+  const secrets={},inRound={};
+  ids.forEach(p=>{inRound[p]=true;secrets[p]=p===spy?(mode==='hint'?{imp:true}:{w:decoy}):{w:word};});
+  await db.ref('secrets/'+code).set(secrets);
+  await db.ref('answers/'+code).set({spy,word,decoy:mode==='word'?decoy:null});
+  await db.ref('rooms/'+code).update({phase:'talk',in:inRound,result:null,answer:null});
+}
+async function count(){
+  const votes=(await db.ref('votes/'+code).get()).val()||{},a=(await db.ref('answers/'+code).get()).val();
+  const n={};Object.values(votes).forEach(p=>n[p]=(n[p]||0)+1);
+  const top=Math.max(0,...Object.values(n));
+  const caught=n[a.spy]===top&&Object.values(n).filter(x=>x===top).length===1;
+  await db.ref('rooms/'+code).update({phase:'result',result:{spy:a.spy,caught,n}});
+}
+function render(){
+  const p=room.phase;
+  if(p==='lobby'){
+    card(`<p>${t('room')}</p><p class="big">${code}</p>${Object.keys(room.players||{}).map(id=>`<p>${who(id)}</p>`).join('')}`);
+    if(!host())return app.insertAdjacentHTML('beforeend',`<p>${t('wait')}</p>`);
+    app.insertAdjacentHTML('beforeend',`<p>${t('cat')}</p><select id="c"></select><p>${t('mode')}</p><select id="m"><option value="hint">${t('m1')}</option><option value="word">${t('m2')}</option></select>`);
+    cats.forEach((c,k)=>$('c').add(new Option(c.name[L()],k)));
+    $('c').value=cat;$('m').value=mode;$('c').onchange=e=>cat=+e.target.value;$('m').onchange=e=>mode=e.target.value;
+    const ok=Object.keys(room.players||{}).length>=3;
+    button(t(ok?'start':'need'),start).disabled=!ok;return;
+  }
+  if(!room.in?.[uid])return card(`<p>${t('late')}</p>`);
+  if(p==='talk'){
+    if($('flip'))return;
+    if(!secret)return card(`<p>${t('wait')}</p>`);
+    const s=secret.imp?`<p class="big">${t('imp')}</p>`:`<p>${t('secret')}</p><p class="big">${secret.w[L()]}</p>`;
+    app.innerHTML=`<div id="flip"><div class="under">${s}</div><div class="cover"><p class="big">${who(uid)}</p><p>${t('hold')}</p></div></div><p>${t('talk')}</p>`;
+    const f=$('flip'),close=()=>f.classList.remove('open');
+    f.onpointerdown=e=>{f.setPointerCapture(e.pointerId);f.classList.add('open');};
+    f.onpointerup=f.onpointercancel=f.onlostpointercapture=close;f.oncontextmenu=e=>e.preventDefault();
+    if(host())button(t('vote'),()=>db.ref(`rooms/${code}/phase`).set('vote'));
+  }else if(p==='vote'){
+    card(`<p class="big">${t(myVote?'voted':'ask')}</p>`);
+    if(!myVote)Object.keys(room.in).filter(id=>id!==uid).forEach(id=>button(who(id),()=>db.ref(`votes/${code}/${uid}`).set(id)));
+    if(host())button(t('count'),count);
+  }else{
+    const r=room.result,a=room.answer;
+    card(`<p class="big">${t(r.caught?'caught':'escaped')}</p><p>${t('was')}</p><p class="big">${who(r.spy)}</p>${Object.keys(room.in).map(id=>`<p>${who(id)}: ${r.n?.[id]||0}</p>`).join('')}${a?`<p>${t('word')}: <b>${a.word[L()]}</b></p>${a.decoy?`<p>${t('other')}: <b>${a.decoy[L()]}</b></p>`:''}`:r.caught?`<p>${t('guess')}</p>`:''}`);
+    if(!host())return;
+    if(!a)button(t('show'),async()=>{const x=(await db.ref('answers/'+code).get()).val();db.ref(`rooms/${code}/answer`).set({word:x.word,decoy:x.decoy||null});});
+    else button(t('again'),()=>db.ref(`rooms/${code}/phase`).set('lobby'));
+  }
+}
+if(firebaseConfig.apiKey==='PASTE')card(`<p>${t('setup')}</p>`);
+else{
+  firebase.initializeApp(firebaseConfig);db=firebase.database();
+  firebase.auth().onAuthStateChanged(u=>{
+    if(!u)return firebase.auth().signInAnonymously().catch(e=>card(esc(e.message)));
+    uid=u.uid;const c=sessionStorage.getItem('code');
+    c?enter(c,localStorage.getItem('name')):home();
+  });
+}
+</script>
+</body>
+</html>
