@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imposter test</title>
+<style>
+html,body{margin:0;height:100%;background:#1b1030;font-family:sans-serif}
+body{display:flex;flex-direction:column}
+nav{display:flex;gap:4px;padding:4px}
+button{flex:1;padding:12px;border:0;border-radius:8px;background:#444;color:#fff;font-size:1rem}
+button.on{background:#6b2fd1}
+iframe{flex:1;border:0;width:100%;display:none}
+iframe.on{display:block}
+</style>
+<nav></nav>
+<script>
+const nav=document.querySelector('nav');
+[1,2,3].forEach(n=>{
+  const f=document.createElement('iframe');f.src='index.html?p='+n;document.body.appendChild(f);
+  const b=document.createElement('button');b.textContent='Player '+n;nav.appendChild(b);
+  b.onclick=()=>{document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));f.classList.add('on');b.classList.add('on');};
+  if(n===1)b.onclick();
+});
+</script>
